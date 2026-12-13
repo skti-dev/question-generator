@@ -34,18 +34,6 @@ Sistema inteligente para geração automática de questões educacionais baseada
 - Arquivo JSON exportado
 <img width="332" height="89" alt="image" src="https://github.com/user-attachments/assets/55dad537-879f-4cdc-a0d2-c220daae99fd" />
 
-- **🔐 Sistema de autenticação** com senha protegida
-- **🎯 Validação inteligente** de alinhamento com códigos BNCC
-- **🔄 Validação Automática:** LLM adicional para validar as questões geradas individualmente
-- ✅ **Alinhada com BNCC:** Estados físicos da matéria
-- 🎯 **Confiança:** 0.95/1.00
-- 📚 **Adequação cognitiva:** Linguagem adequada para 4º ano
-- **💾 Sistema de cache** inteligente para evitar duplicatas
-- **🔄 Regeneração de questões** rejeitadas com variedade garantida
-- **🔍 Interface web** intuitiva com análise detalhada
-- **📤 Exportação completa** para JSON com histórico
-- **📈 Estatísticas em tempo real** de aprovação e desempenhopara geração automática de questões educacionais baseadas nos códigos de habilidade da BNCC (Base Nacional Comum Curricular) para o 4º ano do ensino fundamental.
-
 ## 🎯 Objetivo do Projeto
 
 Este projeto foi desenvolvido para automatizar a criação de questões educacionais alinhadas à BNCC, proporcionando:
@@ -61,7 +49,7 @@ O sistema utiliza Inteligência Artificial para gerar questões que respeitam o 
 ## 🏗️ Estrutura do Projeto
 
 ```
-question_generator/
+question-generator/
 ├── 📱 app.py                     # Interface Streamlit (aplicação principal)
 ├── 🧪 pipeline.py                # Pipeline de geração e orquestração
 ├── 🧪 cache_manager.py           # Sistema de cache SQLite
@@ -91,7 +79,7 @@ question_generator/
 ├── 🧪 test_pipeline.py
 ├── 🧪 test_logic.py
 ├── 📋 requirements.txt
-├── 🔐 .env
+├── 🔐 .env.example
 └── 📖 README.md
 ```
 
@@ -100,6 +88,7 @@ question_generator/
 - **🤖 Geração automática** de questões múltipla escolha
 - **🔐 Sistema de autenticação** com senha protegida
 - **🎯 Validação inteligente** de alinhamento com códigos BNCC
+- **🔄 Validação automática:** LLM adicional valida cada questão gerada individualmente
 - **💾 Sistema de cache** inteligente para evitar duplicatas
 - **🔄 Regeneração de questões** rejeitadas com variedade garantida
 - **🔍 Interface web** intuitiva com análise detalhada
@@ -110,8 +99,8 @@ question_generator/
 
 ### Core
 
-- **🐍 Python 3.8+** - Linguagem principal
-- **🤖 OpenAI GPT-4** - Modelo de linguagem para geração
+- **🐍 Python 3.10+** - Linguagem principal (desenvolvido com Python 3.12)
+- **🤖 OpenAI GPT-4o mini** (`gpt-4o-mini`) - Modelo de linguagem para geração e validação
 - **🔗 LangChain** - Framework para aplicações LLM
 - **📊 Streamlit** - Interface web interativa
 - **🗄️ SQLite** - Banco de dados local para cache
@@ -134,7 +123,7 @@ question_generator/
 ### 1. Pré-requisitos
 
 ```bash
-# Python 3.8 ou superior
+# Python 3.10 ou superior
 python --version
 
 # Git (opcional)
@@ -163,20 +152,19 @@ pip install -r requirements.txt
 
 ### 3. Configuração
 
-Crie um arquivo `.env` na raiz do projeto:
+Copie o arquivo de exemplo e preencha os valores:
 
-```env
-# Chave da API OpenAI (obrigatória)
-OPENAI_API_KEY=sua_chave_openai_aqui
-
-# Senha de acesso ao sistema
-APP_PASSWORD=sua_senha_aqui
-
-# Configurações LangSmith (opcional - para debug)
-LANGSMITH_TRACING=true
-LANGSMITH_API_KEY=sua_chave_langsmith
-LANGSMITH_PROJECT=question-generator
+```bash
+cp .env.example .env
 ```
+
+| Variável            | Obrigatória | Descrição                                                                 |
+| ------------------- | ----------- | ------------------------------------------------------------------------- |
+| `OPENAI_API_KEY`    | Sim         | Chave da API OpenAI usada pelas chains de geração e validação.            |
+| `APP_PASSWORD`      | Sim         | Senha de acesso à interface; sem ela o app não inicia.                    |
+| `LANGSMITH_TRACING` | Não         | `true` para enviar os traces das chains ao LangSmith.                     |
+| `LANGSMITH_API_KEY` | Não         | Chave da API do LangSmith (necessária se o tracing estiver ativo).        |
+| `LANGSMITH_PROJECT` | Não         | Nome do projeto no LangSmith (ex.: `question-generator`).                 |
 
 ### 4. Interface Web (Recomendado)
 
@@ -188,7 +176,7 @@ streamlit run app.py
 **Acesso:**
 
 1. Abra o navegador em: http://localhost:8501
-2. Digite a senha: `sua_senha_aqui`
+2. Digite a senha definida em `APP_PASSWORD`
 3. Use a interface para gerar questões
 
 ### 5. Uso Programático (Avançado)
@@ -238,15 +226,9 @@ for batch in batches:
 ## 🎯 Testes e Qualidade
 
 ```bash
-# Executar todos os testes
+# Executar os testes
 python test_pipeline.py
 python test_logic.py
-
-# Testes específicos
-python -m pytest tests/ -v
-
-# Verificar cobertura
-python -m pytest --cov=. --cov-report=html
 ```
 
 **Métricas de Qualidade:**
@@ -300,51 +282,6 @@ Gabarito: B) Ela congela e vira gelo
 - 🎓 **Adequação cognitiva:** Linguagem adequada para 4º ano
 - 🎓 **Dificuldade:** Fácil
 - 💡 **Feedback:** "Conceito fundamental bem aplicado"
-
-## ⚙️ Configurações Avançadas
-
-### Cache
-
-- **Localização:** `db/questions_cache.db`
-- **Chave:** código + tipo + hash do conteúdo
-- **Limpeza:** Automática após 30 dias
-
-### Validação
-
-- **Critérios:** Alinhamento BNCC + adequação cognitiva + qualidade pedagógica
-- **Confiança mínima:** 0.6 para aprovação
-- **Feedback:** Detalhado para cada questão
-
-### Prompts Especializados
-
-Cada matéria possui prompts específicos:
-
-- **Matemática:** Foco em operações, geometria, medidas
-- **Ciências:** Investigação científica, fenômenos naturais
-- **Português:** Análise linguística, interpretação textual
-
-## 🔧 Solução de Problemas
-
-### Erro: Arquivo BNCC não encontrado
-
-```bash
-# Certificar que existe: data/BNCC_4ano_Mapeamento.json
-python scripts/extract_from_mapping.py
-```
-
-### Erro: Chave OpenAI não encontrada
-
-```bash
-# Verificar .env
-echo $OPENAI_API_KEY
-```
-
-### Cache corrompido
-
-```bash
-# Limpar cache via interface ou diretamente
-rm db/questions_cache.db
-```
 
 ## 📈 Estatísticas de Teste
 
@@ -421,8 +358,7 @@ echo $OPENAI_API_KEY
 # Verificar senha no .env
 grep APP_PASSWORD .env
 
-# Senha padrão: sua_senha_aqui
-# Para alterar: edite APP_PASSWORD no .env
+# Não há senha padrão: defina/altere APP_PASSWORD no .env
 ```
 
 ### 💾 Cache corrompido ou comportamento estranho
@@ -507,9 +443,11 @@ python -c "from pipeline import pipeline; pipeline.cache_manager.clear_cache(old
 - **📚 Docs:** Contribua com documentação
 - **🧪 Testes:** Ajude a ampliar cobertura
 
-## 📄 Licença e Créditos
+## 📄 Licença
 
-**📖 Licença:** MIT - Uso livre para fins educacionais e comerciais
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
+
+## 🙌 Créditos
 
 **👥 Desenvolvido por:**
 
